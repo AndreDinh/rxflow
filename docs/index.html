@@ -1,465 +1,619 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>RxFlow Documentation</title>
-<meta name="description" content="Documentation for RxFlow, a patient-facing pharmacy ordering demo." />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --pine: #1450A3;
-    --pine-700: #0F3D80;
-    --pine-900: #0A2A5C;
-    --paper: #FFFFFF;
-    --ink: #151B26;
-    --amber: #C97B2E;
-    --amber-100: #F4E3C8;
-    --clay: #A8412F;
-    --sage-200: #E2E8F0;
-    --sage-400: #CBD5E1;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RxFlow — Fewer Calls, Clearer Status Updates</title>
+  <meta name="description"
+    content="A project to reduce Costco Pharmacy call center volume by explaining prescription status clearly, so patients call less and order with confidence." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --pine: #1450A3;
+      --pine-700: #0F3D80;
+      --pine-900: #0A2A5C;
+      --paper: #FFFFFF;
+      --ink: #151B26;
+      --amber: #C97B2E;
+      --amber-100: #F4E3C8;
+      --clay: #A8412F;
+      --sage-200: #E2E8F0;
+      --sage-400: #CBD5E1;
+    }
 
-  * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
-  body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: "IBM Plex Sans", sans-serif;
-    line-height: 1.6;
-  }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "IBM Plex Sans", sans-serif;
+      line-height: 1.65;
+    }
 
-  h1, h2, h3 { font-family: "Fraunces", serif; font-weight: 600; margin: 0 0 0.5em; }
-  code, .mono { font-family: "IBM Plex Mono", monospace; }
+    h1,
+    h2,
+    h3 {
+      font-family: "Fraunces", serif;
+      font-weight: 600;
+      margin: 0 0 0.5em;
+    }
 
-  a { color: var(--pine); }
+    .mono {
+      font-family: "IBM Plex Mono", monospace;
+    }
 
-  .layout {
-    display: flex;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
+    a {
+      color: var(--pine);
+    }
 
-  nav.sidebar {
-    width: 220px;
-    flex-shrink: 0;
-    padding: 2.5rem 1.5rem;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow-y: auto;
-    border-right: 1px solid var(--sage-400);
-  }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
 
-  nav.sidebar .brand {
-    font-family: "Fraunces", serif;
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: var(--pine);
-    margin-bottom: 0.25rem;
-  }
+    .hero {
+      background: var(--pine);
+      color: var(--paper);
+      padding: 4rem 0 3.5rem;
+    }
 
-  nav.sidebar .brand-sub {
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: color-mix(in srgb, var(--ink) 55%, transparent);
-    margin-bottom: 2rem;
-    display: block;
-  }
+    .hero .eyebrow {
+      font-family: "IBM Plex Mono", monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-size: 0.75rem;
+      opacity: 0.7;
+      margin-bottom: 0.75rem;
+    }
 
-  nav.sidebar ul { list-style: none; padding: 0; margin: 0; }
-  nav.sidebar li { margin-bottom: 0.4rem; }
-  nav.sidebar a {
-    display: block;
-    padding: 0.35rem 0.6rem;
-    border-radius: 4px;
-    color: var(--ink);
-    text-decoration: none;
-    font-size: 0.9rem;
-  }
-  nav.sidebar a:hover { background: var(--sage-200); color: var(--pine); }
+    .hero h1 {
+      font-size: 2.6rem;
+      max-width: 560px;
+      color: var(--paper);
+    }
 
-  main {
-    flex: 1;
-    padding: 3rem 3rem 6rem;
-    max-width: 780px;
-  }
+    .hero p {
+      font-size: 1.1rem;
+      max-width: 540px;
+      opacity: 0.92;
+      margin: 0;
+    }
 
-  section { margin-bottom: 3.5rem; scroll-margin-top: 2rem; }
+    section {
+      padding: 3.5rem 0;
+      border-bottom: 1px solid var(--sage-400);
+    }
 
-  section > h2 {
-    font-size: 1.6rem;
-    border-bottom: 1px solid var(--sage-400);
-    padding-bottom: 0.6rem;
-    margin-bottom: 1.2rem;
-  }
+    section:last-of-type {
+      border-bottom: none;
+    }
 
-  section > h3 { font-size: 1.1rem; margin-top: 1.5rem; }
+    section h2 {
+      font-size: 1.7rem;
+      margin-bottom: 1rem;
+    }
 
-  p { margin: 0 0 1rem; }
+    section>p.lede {
+      font-size: 1.05rem;
+      color: color-mix(in srgb, var(--ink) 78%, transparent);
+      max-width: 600px;
+    }
 
-  .hero {
-    padding: 3rem 3rem 2rem;
-  }
-  .hero .eyebrow {
-    font-family: "IBM Plex Mono", monospace;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-size: 0.75rem;
-    color: var(--amber);
-    margin-bottom: 0.75rem;
-  }
-  .hero h1 { font-size: 2.6rem; max-width: 640px; }
-  .hero p.lede { font-size: 1.05rem; color: color-mix(in srgb, var(--ink) 75%, transparent); max-width: 600px; }
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
 
-  pre {
-    background: var(--ink);
-    color: var(--paper);
-    padding: 1rem 1.2rem;
-    border-radius: 6px;
-    overflow-x: auto;
-    font-size: 0.85rem;
-    margin: 0 0 1rem;
-  }
-  pre code { font-family: "IBM Plex Mono", monospace; }
+    .problem-card {
+      border: 1px solid var(--sage-400);
+      border-radius: 8px;
+      padding: 1.3rem 1.4rem;
+    }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.88rem;
-    margin-bottom: 1.5rem;
-  }
-  th, td {
-    text-align: left;
-    padding: 0.6rem 0.8rem;
-    border-bottom: 1px solid var(--sage-400);
-    vertical-align: top;
-  }
-  th {
-    font-family: "IBM Plex Mono", monospace;
-    text-transform: uppercase;
-    font-size: 0.7rem;
-    letter-spacing: 0.05em;
-    color: color-mix(in srgb, var(--ink) 55%, transparent);
-  }
+    .problem-card .tag {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--clay);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
 
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    border-radius: 999px;
-    padding: 0.3rem 0.75rem;
-    font-size: 0.78rem;
-    font-weight: 500;
-    border: 1px solid transparent;
-    white-space: nowrap;
-  }
-  .pill-positive { background: var(--pine); color: var(--paper); border-color: var(--pine); }
-  .pill-hold { background: var(--amber-100); color: var(--pine-900); border-color: var(--amber); }
-  .pill-negative { background: color-mix(in srgb, var(--clay) 6%, white); color: var(--clay); border-color: var(--clay); }
+    .problem-card p {
+      margin: 0;
+      font-size: 0.92rem;
+    }
 
-  .card {
-    border: 1px solid var(--sage-400);
-    border-radius: 6px;
-    padding: 1.2rem 1.4rem;
-    margin-bottom: 1rem;
-    background: white;
-  }
+    /* --- live mockup of the actual card design --- */
+    .mock-card {
+      border: 1px solid var(--sage-400);
+      border-radius: 6px;
+      padding: 1.4rem 1.6rem;
+      background: white;
+      margin: 1.5rem 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
 
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-  }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border-radius: 999px;
+      padding: 0.3rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
 
-  .note {
-    border-left: 4px solid var(--amber);
-    background: color-mix(in srgb, var(--amber) 6%, white);
-    padding: 0.9rem 1.1rem;
-    border-radius: 4px;
-    font-size: 0.92rem;
-  }
+    .pill-positive {
+      background: var(--pine);
+      color: var(--paper);
+      border-color: var(--pine);
+    }
 
-  .note.important {
-    border-left-color: var(--clay);
-    background: color-mix(in srgb, var(--clay) 5%, white);
-  }
+    .pill-hold {
+      background: var(--amber-100);
+      color: var(--pine-900);
+      border-color: var(--amber);
+    }
 
-  footer {
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 0.75rem;
-    color: color-mix(in srgb, var(--ink) 50%, transparent);
-    padding: 2rem 3rem 3rem;
-  }
+    .pill-negative {
+      background: color-mix(in srgb, var(--clay) 6%, white);
+      color: var(--clay);
+      border-color: var(--clay);
+    }
 
-  @media (max-width: 860px) {
-    .layout { flex-direction: column; }
-    nav.sidebar { position: static; height: auto; width: auto; border-right: none; border-bottom: 1px solid var(--sage-400); }
-    main { padding: 2rem 1.5rem; }
-    .hero { padding: 2rem 1.5rem 1rem; }
-    .grid-2 { grid-template-columns: 1fr; }
-  }
-</style>
+    .mock-card h3 {
+      font-family: "IBM Plex Sans", sans-serif;
+      font-weight: 700;
+      color: var(--pine);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-size: 1.1rem;
+      margin: 0.7rem 0 0.4rem;
+    }
+
+    .mock-avatar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 999px;
+      background: var(--pine);
+      color: var(--paper);
+      font-size: 0.65rem;
+      font-weight: 700;
+      margin-right: 0.4rem;
+      vertical-align: middle;
+    }
+
+    .mock-meta {
+      font-size: 0.82rem;
+      color: color-mix(in srgb, var(--ink) 65%, transparent);
+      margin-top: 0.6rem;
+    }
+
+    .mock-meta b {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .mock-tooltip {
+      margin-top: 0.7rem;
+      border: 1px solid var(--sage-400);
+      background: var(--sage-200);
+      border-radius: 4px;
+      padding: 0.7rem 0.9rem;
+      font-size: 0.85rem;
+      max-width: 420px;
+    }
+
+    .status-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.88rem;
+    }
+
+    .status-table td {
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--sage-400);
+      vertical-align: middle;
+    }
+
+    .status-table td:first-child {
+      width: 190px;
+    }
+
+    .qa {
+      margin-top: 1rem;
+    }
+
+    .qa-item {
+      margin-bottom: 1.4rem;
+    }
+
+    .qa-item .q {
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .qa-item .a {
+      color: color-mix(in srgb, var(--ink) 78%, transparent);
+      margin: 0;
+    }
+
+    .important-mock {
+      border-left: 4px solid var(--clay);
+      background: color-mix(in srgb, var(--clay) 5%, white);
+      border-radius: 4px;
+      padding: 1rem 1.2rem;
+      margin: 1.5rem 0;
+    }
+
+    .important-mock .title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 0.5rem;
+    }
+
+    footer {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.75rem;
+      color: color-mix(in srgb, var(--ink) 50%, transparent);
+      padding: 2.5rem 0 3rem;
+      text-align: center;
+    }
+
+    .dev-note {
+      margin-top: 2rem;
+      font-size: 0.85rem;
+      color: color-mix(in srgb, var(--ink) 60%, transparent);
+    }
+
+    .dev-section {
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 10px;
+      padding: 2rem 2.2rem;
+      margin-top: 1.5rem;
+    }
+
+    .dev-section h3 {
+      color: var(--paper);
+      font-size: 1.05rem;
+      margin: 1.4rem 0 0.5rem;
+    }
+
+    .dev-section h3:first-child {
+      margin-top: 0;
+    }
+
+    .dev-section p {
+      color: color-mix(in srgb, var(--paper) 80%, transparent);
+      font-size: 0.92rem;
+    }
+
+    .dev-section pre {
+      background: color-mix(in srgb, white 8%, var(--ink));
+      border: 1px solid color-mix(in srgb, white 15%, var(--ink));
+      margin-bottom: 0.8rem;
+    }
+
+    .dev-section .creds {
+      display: inline-block;
+      background: color-mix(in srgb, white 8%, var(--ink));
+      border: 1px solid color-mix(in srgb, white 15%, var(--ink));
+      border-radius: 6px;
+      padding: 0.8rem 1.1rem;
+      margin-top: 0.3rem;
+    }
+
+    .dev-section .creds p {
+      margin: 0.15rem 0;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 640px) {
+      .hero h1 {
+        font-size: 2rem;
+      }
+
+      .problem-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<div class="hero">
-  <p class="eyebrow">Documentation</p>
-  <h1>RxFlow</h1>
-  <p class="lede">
-    A patient-facing pharmacy ordering demo: prescriptions, live order
-    tracking through a real fulfillment pipeline, insurance, and a copay
-    card — built as a portfolio piece, not a production system.
-  </p>
-</div>
-
-<div class="layout">
-  <nav class="sidebar">
-    <span class="brand">RxFlow</span>
-    <span class="brand-sub">docs</span>
-    <ul>
-      <li><a href="#overview">Overview</a></li>
-      <li><a href="#quick-start">Quick Start</a></li>
-      <li><a href="#architecture">Architecture</a></li>
-      <li><a href="#features">Features</a></li>
-      <li><a href="#status-pipeline">Status Pipeline</a></li>
-      <li><a href="#cancellation-reasons">Cancellation Reasons</a></li>
-      <li><a href="#days-supply">Days Supply</a></li>
-      <li><a href="#api-reference">API Reference</a></li>
-      <li><a href="#design-system">Design System</a></li>
-      <li><a href="#demo-account">Demo Account</a></li>
-    </ul>
-  </nav>
-
-  <main>
-
-    <section id="overview">
-      <h2>Overview</h2>
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">A proposal for the Costco Pharmacy call center</p>
+      <h1>Fewer calls. Clearer status updates.</h1>
       <p>
-        RxFlow is a single-patient pharmacy ordering demo built to show what a
-        clear, honest prescription-tracking experience can look like — from a
-        patient's point of view only. It intentionally has no pharmacist or
-        prescriber roles, no real database, and no Docker: the backend is one
-        file holding data in memory, and the frontend is a small React app.
+        Most calls to the pharmacy call center are patients asking one
+        question: "what's happening with my order?" RxFlow answers that
+        question in plain English before the phone ever needs to ring — and
+        makes it easier to reorder or spot a real issue with a medication.
       </p>
-      <div class="note">
-        This is a demo/portfolio build. Data resets whenever the backend
-        restarts. Login uses a single fixed demo account rather than real
-        authentication — see <a href="#demo-account">Demo Account</a>.
-      </div>
-    </section>
+    </div>
+  </div>
 
-    <section id="quick-start">
-      <h2>Quick Start</h2>
-      <p>No database, no Docker, no <code>.env</code> secrets to generate.</p>
-      <h3>Backend</h3>
-      <pre><code>cd backend
-npm install
-npm start          # http://localhost:4000</code></pre>
-      <h3>Frontend</h3>
-      <pre><code>cd frontend
-npm install
-npm run dev         # http://localhost:5173</code></pre>
-      <p>Then sign in with the <a href="#demo-account">demo account</a> below.</p>
-    </section>
+  <div class="wrap">
 
-    <section id="architecture">
-      <h2>Architecture</h2>
-      <div class="grid-2">
-        <div class="card">
-          <h3 style="margin-top:0">Backend</h3>
-          <p style="margin-bottom:0">
-            One <code>server.js</code> file. Express + CORS only — no
-            database driver, no ORM. Prescriptions, orders, insurance
-            plans, and notifications are plain in-memory arrays seeded at
-            startup, so every status has a real example to look at from
-            the moment the server starts.
-          </p>
+    <section>
+      <h2>Why the call center gets so many calls</h2>
+      <p class="lede">
+        Four questions account for most status-related calls. RxFlow answers
+        all four directly in the app, so patients don't need to call in to
+        get an answer:
+      </p>
+      <div class="problem-grid">
+        <div class="problem-card">
+          <span class="tag">"What's my status mean?"</span>
+          <p>A status update shows up and the patient has no idea what it means or whether they need to do anything.</p>
         </div>
-        <div class="card">
-          <h3 style="margin-top:0">Frontend</h3>
-          <p style="margin-bottom:0">
-            React + TypeScript + Vite + Tailwind. No component library —
-            every visual element (status pills, the copay card, cards)
-            is a small hand-built component using a shared set of design
-            tokens (see <a href="#design-system">Design System</a>).
-          </p>
+        <div class="problem-card">
+          <span class="tag">"Why was it cancelled?"</span>
+          <p>An order gets cancelled and the patient is never told why — was it out of stock? Insurance? Too early for a
+            refill?</p>
+        </div>
+        <div class="problem-card">
+          <span class="tag">"What's prior authorization?"</span>
+          <p>Insurance jargon shows up with zero explanation of what it means or what happens next.</p>
+        </div>
+        <div class="problem-card">
+          <span class="tag">"Where's my order?"</span>
+          <p>Mail-order prescriptions take over a week and nobody explains why until after the patient has already
+            ordered.</p>
         </div>
       </div>
+    </section>
+
+    <section>
+      <h2>What it looks like</h2>
+      <p class="lede">
+        Every prescription shows up as a card. Here's a real example, exactly
+        as it renders in the app:
+      </p>
+
+      <div class="mock-card">
+        <span class="pill pill-hold">
+          <svg width="11" height="11" viewBox="0 0 20 20" fill="none">
+            <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.4" />
+            <path d="M10 6v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            <circle cx="10" cy="13.6" r="1" fill="currentColor" />
+          </svg>
+          Insurance review needed
+        </span>
+        <h3>Humira Pen 40mg/0.4mL</h3>
+        <span class="mock-avatar">JB</span><span
+          style="font-size:0.85rem; color: color-mix(in srgb, var(--ink) 70%, transparent);">Jordan Blake</span>
+        <div class="mock-meta">
+          <b>RX Number:</b> RX-8K2P9Q&nbsp;&nbsp; <b>Supply:</b> 28-Day Supply&nbsp;&nbsp; <b>Refills Available:</b> 3
+        </div>
+        <div class="mock-tooltip">
+          Your insurance needs your doctor to confirm this medication before
+          they'll cover it. This is routine, not a problem with your
+          prescription. We reach out to your doctor's office directly — you
+          don't usually need to do anything.
+        </div>
+      </div>
+
       <p>
-        Authentication is a single fixed demo account with a hardcoded
-        session token — deliberately simple, and not a pattern to reuse
-        anywhere real credentials matter.
+        That explanation box appears when you hover over (or tap) the colored
+        status pill. Nothing is hidden behind a support phone call.
       </p>
     </section>
 
-    <section id="features">
-      <h2>Features</h2>
-      <table>
-        <thead>
-          <tr><th>Feature</th><th>What it does</th></tr>
-        </thead>
+    <section>
+      <h2>Every status, explained in one place</h2>
+      <p class="lede">
+        These happen roughly in this order. Notice where "Insurance review
+        needed" and "On hold" sit — right after billing, before a pharmacist
+        ever looks at the order. That's deliberate: there's no point doing a
+        full clinical review if insurance hasn't cleared it yet.
+      </p>
+      <table class="status-table">
         <tbody>
           <tr>
-            <td>Unified prescription list</td>
-            <td>One card per prescription. If an order is in flight, the card shows the order's live status instead of a plain "Active" — so status bubbles carry real information, not just a static label.</td>
+            <td><span class="pill pill-positive">Order received</span></td>
+            <td>We've got your order and are getting it started.</td>
           </tr>
           <tr>
-            <td>Status bubbles</td>
-            <td>Hover (desktop) or tap (anywhere) to reveal a plain-language explanation of what a status means and what, if anything, the patient needs to do.</td>
+            <td><span class="pill pill-positive">In process</span></td>
+            <td>We're entering your order and billing your insurance.</td>
           </tr>
           <tr>
-            <td>Filters &amp; search</td>
-            <td>Search by medication name; filter by status, timeframe, and refill/expiry visibility; sort by recency or name.</td>
+            <td><span class="pill pill-hold">Insurance review needed</span></td>
+            <td>Insurance needs your doctor to confirm this medication before covering it — happens here, before a
+              pharmacist reviews it.</td>
           </tr>
           <tr>
-            <td>Days supply</td>
-            <td>Each prescription shows whether it's a 30-day, 90-day, or other-length supply. See <a href="#days-supply">Days Supply</a>.</td>
+            <td><span class="pill pill-hold">On hold</span></td>
+            <td>Pharmacy paused it here to double-check something before a pharmacist reviews it.</td>
           </tr>
           <tr>
-            <td>Profile &amp; copay card</td>
-            <td>Account details, a stylized insurance/copay card (BIN/PCN/GRP/Member ID), and the full insurance/coupon list.</td>
+            <td><span class="pill pill-positive">Pharmacist review</span></td>
+            <td>A pharmacist checks your prescription is safe and correct, now that insurance is settled.</td>
           </tr>
           <tr>
-            <td>Important messages</td>
-            <td>Cancellations and prior-authorization holds generate a real message, shown at the top of the dashboard under a red "Important!" banner — not buried at the bottom of the page.</td>
+            <td><span class="pill pill-positive">Preparing your order</span></td>
+            <td>We're filling and packaging your medication now.</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-positive">Shipped</span></td>
+            <td>It's on its way — with a real tracking number.</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-positive">Delivered</span> / <span class="pill pill-positive">Picked up</span>
+            </td>
+            <td>All done.</td>
           </tr>
         </tbody>
       </table>
     </section>
 
-    <section id="status-pipeline">
-      <h2>Status Pipeline</h2>
-      <p>
-        Orders move through a realistic internal pipeline. The pipeline
-        stage names below are what a pharmacist would see; the patient-facing
-        label — what actually renders in the UI — is shown alongside it.
+    <section>
+      <h2>Cancellations always come with a reason</h2>
+      <p class="lede">
+        A pharmacist can't just cancel an order and move on — the app requires
+        picking a real reason, so the patient always gets a clear answer:
       </p>
-      <table>
-        <thead>
-          <tr><th>Pipeline stage</th><th>Patient sees</th><th></th></tr>
-        </thead>
-        <tbody>
-          <tr><td><code>requested</code></td><td>Order received</td><td><span class="pill pill-positive">Order received</span></td></tr>
-          <tr><td><code>data_entry</code></td><td>In process</td><td><span class="pill pill-positive">In process</span></td></tr>
-          <tr><td><code>data_verification</code></td><td>Pharmacist review</td><td><span class="pill pill-positive">Pharmacist review</span></td></tr>
-          <tr><td><code>preparing</code></td><td>Preparing your order</td><td><span class="pill pill-positive">Preparing your order</span></td></tr>
-          <tr><td><code>ready</code></td><td>Ready for pickup</td><td><span class="pill pill-positive">Ready for pickup</span></td></tr>
-          <tr><td><code>shipped</code></td><td>Shipped</td><td><span class="pill pill-positive">Shipped</span></td></tr>
-          <tr><td><code>delivered</code></td><td>Delivered</td><td><span class="pill pill-positive">Delivered</span></td></tr>
-          <tr><td><code>collected</code></td><td>Picked up</td><td><span class="pill pill-positive">Picked up</span></td></tr>
-          <tr><td><code>prior_auth_required</code></td><td>Insurance review needed</td><td><span class="pill pill-hold">Insurance review needed</span></td></tr>
-          <tr><td><code>on_hold</code></td><td>On hold</td><td><span class="pill pill-hold">On hold</span></td></tr>
-          <tr><td><code>cancelled</code></td><td>Cancelled</td><td><span class="pill pill-negative">Cancelled</span></td></tr>
-        </tbody>
-      </table>
-      <p><strong>Pipeline order:</strong></p>
-      <pre><code>requested → data_entry → data_verification → preparing → ready → collected      (pickup)
-                                                        ↳ shipped → delivered      (mail order)
+      <ul>
+        <li>"It's too early for a refill"</li>
+        <li>"We need to hear from your doctor"</li>
+        <li>"An insurance issue came up"</li>
+        <li>"Temporarily out of stock"</li>
+        <li>"Cancelled at your request"</li>
+      </ul>
+    </section>
 
-Any active stage can also branch to prior_auth_required, on_hold, or cancelled.</code></pre>
-      <div class="note">
-        Prior authorization always resolves to the same explanation,
-        wherever it shows up: it means insurance wants the prescriber to
-        confirm medical necessity before covering it. It's routine, not a
-        sign anything is wrong with the prescription.
+    <section>
+      <h2>Important updates come first</h2>
+      <p class="lede">
+        Anything that needs attention — a cancellation, an insurance hold — shows
+        up at the very top of the page under a clearly marked banner, instead
+        of being buried at the bottom:
+      </p>
+      <div class="important-mock">
+        <div class="title">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" style="color: var(--clay)">
+            <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.6" />
+            <path d="M10 6v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            <circle cx="10" cy="13.6" r="1.1" fill="currentColor" />
+          </svg>
+          Important!
+        </div>
+        <p style="margin:0; font-size:0.9rem;">Your order for Ozempic 0.5mg has been cancelled. Temporarily out of
+          stock: we don't have this medication in stock right now.</p>
       </div>
     </section>
 
-    <section id="cancellation-reasons">
-      <h2>Cancellation Reasons</h2>
-      <p>
-        Cancellations are always categorized — never free text alone — so
-        the patient gets a consistent, plain-language explanation every time.
-      </p>
-      <table>
-        <thead><tr><th>Category</th><th>Patient sees</th></tr></thead>
-        <tbody>
-          <tr><td><code>refill_too_early</code></td><td>It's too early for a refill</td></tr>
-          <tr><td><code>doctor_contact_needed</code></td><td>We need to hear from your doctor</td></tr>
-          <tr><td><code>insurance_issue</code></td><td>An insurance issue came up</td></tr>
-          <tr><td><code>out_of_stock</code></td><td>Temporarily out of stock</td></tr>
-          <tr><td><code>patient_requested</code></td><td>Cancelled at your request</td></tr>
-          <tr><td><code>other</code></td><td>Cancelled (generic — used sparingly)</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section id="days-supply">
-      <h2>Days Supply</h2>
-      <p>
-        Each prescription carries a computed <code>daysSupply</code> value,
-        bucketed into the two lengths that actually matter to a patient:
-      </p>
-      <table>
-        <thead><tr><th>daysSupply</th><th>Shown as</th></tr></thead>
-        <tbody>
-          <tr><td>&le; 33</td><td>30-Day Supply</td></tr>
-          <tr><td>&ge; 84</td><td>90-Day Supply</td></tr>
-          <tr><td>anything else</td><td>Exact count (e.g. "7-Day Supply" for a short antibiotic course)</td></tr>
-          <tr><td><code>null</code></td><td>Varies (as needed) — for PRN prescriptions</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section id="api-reference">
-      <h2>API Reference</h2>
-      <p>All routes except <code>/api/login</code> and <code>/health</code> require <code>Authorization: Bearer &lt;token&gt;</code>.</p>
-      <table>
-        <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
-        <tbody>
-          <tr><td class="mono">POST</td><td class="mono">/api/login</td><td>Sign in with the demo account, returns a session token</td></tr>
-          <tr><td class="mono">GET</td><td class="mono">/api/prescriptions</td><td>List all prescriptions</td></tr>
-          <tr><td class="mono">GET</td><td class="mono">/api/orders</td><td>List all orders, each enriched with a patient-facing status bubble</td></tr>
-          <tr><td class="mono">POST</td><td class="mono">/api/orders</td><td>Place a new order for a prescription</td></tr>
-          <tr><td class="mono">GET</td><td class="mono">/api/insurance</td><td>List insurance/coupon plans</td></tr>
-          <tr><td class="mono">GET</td><td class="mono">/api/notifications</td><td>List messages (cancellations, prior-auth holds, etc.)</td></tr>
-          <tr><td class="mono">GET</td><td class="mono">/api/profile</td><td>Patient account details</td></tr>
-          <tr><td class="mono">GET</td><td class="mono">/api/config/shipping-expectations</td><td>Turnaround-time copy for the mail-order banner</td></tr>
-          <tr><td class="mono">GET</td><td class="mono">/health</td><td>Health check</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section id="design-system">
-      <h2>Design System</h2>
-      <p>Every color in the app is a named token, not a hardcoded hex value, so the whole palette can be swapped from one config file.</p>
-      <table>
-        <thead><tr><th>Token</th><th>Used for</th><th></th></tr></thead>
-        <tbody>
-          <tr><td class="mono">pine</td><td>Primary brand color — header, buttons, positive/in-progress status</td><td><span class="pill pill-positive">Example</span></td></tr>
-          <tr><td class="mono">amber</td><td>Holds — prior authorization, on-hold (a pause, not a failure)</td><td><span class="pill pill-hold">Example</span></td></tr>
-          <tr><td class="mono">clay</td><td>Negative/urgent — cancelled, expired, and the "Important!" banner</td><td><span class="pill pill-negative">Example</span></td></tr>
-          <tr><td class="mono">paper</td><td>Page background (white)</td><td>&mdash;</td></tr>
-          <tr><td class="mono">ink</td><td>Body text</td><td>&mdash;</td></tr>
-          <tr><td class="mono">sage</td><td>Borders</td><td>&mdash;</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section id="demo-account">
-      <h2>Demo Account</h2>
-      <div class="card">
-        <p style="margin-bottom:0.3rem"><strong>Email:</strong> <span class="mono">patient@rxflow.demo</span></p>
-        <p style="margin-bottom:0"><strong>Password:</strong> <span class="mono">DemoPass123!</span></p>
-      </div>
-      <div class="note important">
-        This account and its data exist purely for demonstration. Nothing
-        here is connected to a real pharmacy, real insurance, or real
-        patient data.
+    <section>
+      <h2>A few other things it does</h2>
+      <div class="qa">
+        <div class="qa-item">
+          <p class="q">30-day vs. 90-day supply</p>
+          <p class="a">Every prescription shows plainly whether it's a 30-day or 90-day supply, instead of leaving you
+            to do the math from the quantity.</p>
+        </div>
+        <div class="qa-item">
+          <p class="q">A profile page with a copay card</p>
+          <p class="a">Insurance information and a visual copay card (the same details you'd read off a physical
+            insurance card) live in one place.</p>
+        </div>
+        <div class="qa-item">
+          <p class="q">Search and filters</p>
+          <p class="a">Find a specific prescription, or filter by status (active, in progress, needs attention,
+            completed, cancelled).</p>
+        </div>
       </div>
     </section>
 
-  </main>
-</div>
+    <section>
+      <h2>Questions people usually ask</h2>
+      <div class="qa">
+        <div class="qa-item">
+          <p class="q">Is this connected to a real pharmacy?</p>
+          <p class="a">No. This is a demo built to show the idea and the design — it doesn't talk to any real pharmacy,
+            insurance company, or patient records.</p>
+        </div>
+        <div class="qa-item">
+          <p class="q">Is this a finished product?</p>
+          <p class="a">It's a working demo, not a production app. It shows the core idea clearly, but a real version
+            would need real security, a real database, and a lot more testing before handling actual patient data.</p>
+        </div>
+        <div class="qa-item">
+          <p class="q">Who is this for?</p>
+          <p class="a">Anyone evaluating whether clearer, plain-language status updates could meaningfully reduce call
+            center volume — and make ordering and spotting medication issues easier for patients in the process.</p>
+        </div>
+      </div>
+    </section>
 
-<footer>
-  RxFlow — documentation. Not connected to a real pharmacy network.
-</footer>
+    <section>
+      <h2>Want to try it yourself?</h2>
+      <p class="lede">
+        Two ways to do that — pick whichever fits:
+      </p>
+
+      <div class="mock-card" style="border-color: var(--pine); background: color-mix(in srgb, var(--pine) 4%, white);">
+        <h3 style="margin-top:0; color: var(--pine); text-decoration:none;">Option 1: Just click through it — no setup
+          at all</h3>
+        <p style="margin-bottom:1rem;">
+          A fully working version runs entirely in your browser — no server,
+          no install. Click through prescriptions, statuses, and the copay
+          card exactly like the real app. It resets when you reload the page,
+          since nothing is saved anywhere.
+        </p>
+        <p style="margin-bottom:0;">
+          <a href="./app/" style="font-weight:600;">→ Open the live demo</a>
+          &nbsp;·&nbsp; sign in with <span class="mono">patient@rxflow.demo</span> / <span
+            class="mono">DemoPass123!</span> (already filled in for you)
+        </p>
+      </div>
+
+      <p class="lede" style="margin-top:2rem;">
+        Option 2: if you're comfortable with a terminal, the real code (with
+        an actual backend) runs locally in a couple of minutes — no database
+        to install, no accounts to set up, no Docker.
+      </p>
+      <div class="dev-section">
+        <h3>1. Get the code</h3>
+        <pre><code>git clone https://github.com/AndreDinh/rxflow.git
+cd rxflow</code></pre>
+
+        <h3>2. Start the backend</h3>
+        <pre><code>cd backend
+npm install
+npm start          # runs at http://localhost:4000</code></pre>
+
+        <h3>3. Start the frontend</h3>
+        <pre><code>cd ../frontend
+npm install
+npm run dev         # runs at http://localhost:5173</code></pre>
+
+        <h3>4. Sign in</h3>
+        <p style="margin-bottom:0;">Open <span class="mono">http://localhost:5173</span> and sign in with:</p>
+        <div class="creds">
+          <p><strong>Email:</strong> <span class="mono">patient@rxflow.demo</span></p>
+          <p><strong>Password:</strong> <span class="mono">DemoPass123!</span></p>
+        </div>
+
+        <h3 style="margin-top:1.6rem;">Good to know</h3>
+        <p style="margin-bottom:0;">
+          The backend keeps everything in memory — there's no database, so
+          every restart resets the data back to the seeded demo state. That's
+          intentional: this is a design/portfolio build, not a production
+          system.
+        </p>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    RxFlow — a demo project. Not connected to a real pharmacy network.
+  </footer>
 
 </body>
+
 </html>

@@ -81,11 +81,16 @@ const PATIENT_STATUS_GLOSSARY = {
   requested: { bubbleLabel: 'Order received', description: "We've got your order and are getting it started." },
   data_entry: {
     bubbleLabel: 'In process',
-    description: "We're working with your insurance to get this covered and entering your order into our system.",
+    description:
+      "We're entering your order into our system and billing your insurance. This step usually " +
+      "goes quickly — if your insurance needs anything extra from your doctor, we'll flag it here " +
+      'before it goes any further.',
   },
   data_verification: {
     bubbleLabel: 'Pharmacist review',
-    description: 'A pharmacist is reviewing your prescription before we fill it.',
+    description:
+      'Your insurance has been billed. A pharmacist is now checking that this prescription is ' +
+      'safe and correct for you before we fill it.',
   },
   preparing: { bubbleLabel: 'Preparing your order', description: "We're filling and packaging your medication now." },
   ready: { bubbleLabel: 'Ready for pickup', description: 'Your order is ready to pick up at the pharmacy counter.' },
@@ -95,12 +100,18 @@ const PATIENT_STATUS_GLOSSARY = {
   prior_auth_required: {
     bubbleLabel: 'Insurance review needed',
     description:
-      "Your insurance needs your doctor to confirm this medication before they'll cover it. " +
-      "This is routine, not a problem with your prescription. We reach out to your doctor's " +
-      "office directly — you don't usually need to do anything, but if it's been a few business " +
-      "days, it can help to call your doctor's office and your insurance to check on it.",
+      "While billing your insurance, we found out your plan needs your doctor to confirm this " +
+      "medication is medically necessary before they'll cover it. This happens before a pharmacist " +
+      "reviews your order, and it's routine — not a problem with your prescription. We reach out to " +
+      "your doctor's office directly, so you usually don't need to do anything. If it's been a few " +
+      "business days, it can help to call your doctor's office and your insurance to check on it.",
   },
-  on_hold: { bubbleLabel: 'On hold', description: 'Your pharmacy has paused this order and will follow up shortly.' },
+  on_hold: {
+    bubbleLabel: 'On hold',
+    description:
+      'While billing your insurance, your pharmacy paused this order to double-check something ' +
+      'before a pharmacist reviews it. We\'ll follow up shortly with more detail.',
+  },
   cancelled: { bubbleLabel: 'Cancelled', description: 'This order was cancelled. See the reason below.' },
 };
 
@@ -408,8 +419,8 @@ if (priorAuthOrder) {
     'prior_auth_required',
     priorAuthOrder.id,
     `Your order for ${priorAuthOrder.medicationName} needs prior authorization before we can fill it. ` +
-      "This just means your insurance wants your doctor to confirm this medication is medically " +
-      "necessary before they'll cover it — it's a routine step, not a problem with your prescription."
+    "This just means your insurance wants your doctor to confirm this medication is medically " +
+    "necessary before they'll cover it — it's a routine step, not a problem with your prescription."
   );
 }
 const cancelledOrder = orders.find((o) => o.status === 'cancelled');

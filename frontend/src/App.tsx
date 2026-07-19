@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { Layout } from './components/Layout';
 import { RequireAuth } from './components/RequireAuth';
@@ -7,10 +7,18 @@ import Dashboard from './pages/Dashboard';
 import Profile from './pages/Profile';
 import PriorAuthHelp from './pages/PriorAuthHelp';
 
+const MOCK_MODE = import.meta.env.VITE_MOCK_MODE === 'true';
+// GitHub Pages has no server-side routing, so a hard refresh or a shared
+// link to a nested path (like /profile) would 404 under normal browser
+// history mode. HashRouter keeps the whole route in the URL fragment
+// (e.g. #/profile), which never round-trips to the server at all — only
+// used for the static demo build, not for local dev against a real server.
+const Router = MOCK_MODE ? HashRouter : BrowserRouter;
+
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <Router>
         <Layout>
           <Routes>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -34,7 +42,7 @@ export default function App() {
             />
           </Routes>
         </Layout>
-      </BrowserRouter>
+      </Router>
     </AuthProvider>
   );
 }
