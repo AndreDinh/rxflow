@@ -60,9 +60,10 @@
     }
 
     .hero {
-      background: var(--pine);
-      color: var(--paper);
-      padding: 4rem 0 3.5rem;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 3.5rem 0 3rem;
+      border-top: 4px solid var(--pine);
     }
 
     .hero .eyebrow {
@@ -70,25 +71,26 @@
       text-transform: uppercase;
       letter-spacing: 0.1em;
       font-size: 0.75rem;
-      opacity: 0.7;
+      color: var(--pine);
+      font-weight: 500;
       margin-bottom: 0.75rem;
     }
 
     .hero h1 {
       font-size: 2.6rem;
       max-width: 560px;
-      color: var(--paper);
+      color: var(--ink);
     }
 
     .hero p {
       font-size: 1.1rem;
       max-width: 540px;
-      opacity: 0.92;
+      color: color-mix(in srgb, var(--ink) 75%, transparent);
       margin: 0;
     }
 
     section {
-      padding: 3.5rem 0;
+      padding: 2.25rem 0;
       border-bottom: 1px solid var(--sage-400);
     }
 
@@ -105,6 +107,28 @@
       font-size: 1.05rem;
       color: color-mix(in srgb, var(--ink) 78%, transparent);
       max-width: 600px;
+    }
+
+    .section-eyebrow {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 3px;
+    }
+
+    .section-eyebrow.core {
+      color: var(--pine);
+      background: color-mix(in srgb, var(--pine) 10%, white);
+    }
+
+    .section-eyebrow.enhancement {
+      color: var(--amber);
+      background: color-mix(in srgb, var(--amber) 12%, white);
     }
 
     .problem-grid {
@@ -272,6 +296,76 @@
       margin-bottom: 0.5rem;
     }
 
+    .shot-row {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      margin: 1.3rem 0;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+    }
+
+    .shot-card {
+      flex: 0 0 auto;
+      width: 210px;
+    }
+
+    .shot-card img {
+      width: 100%;
+      display: block;
+      border: 1px solid var(--sage-400);
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .shot-card .cap {
+      font-size: 0.82rem;
+      color: color-mix(in srgb, var(--ink) 65%, transparent);
+      margin-top: 0.6rem;
+      text-align: center;
+    }
+
+    .code-ref {
+      margin: 1.3rem 0;
+    }
+
+    .code-ref pre {
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      overflow-x: auto;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.78rem;
+      line-height: 1.6;
+      margin: 0 0 0.5rem;
+    }
+
+    .code-ref .file-ref {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.78rem;
+      color: color-mix(in srgb, var(--ink) 55%, transparent);
+      margin: 0;
+    }
+
+    .code-ref .file-ref::before {
+      content: "→ ";
+      color: var(--pine);
+    }
+
+    .shot-wide {
+      margin: 1rem 0;
+    }
+
+    .shot-wide img {
+      width: 100%;
+      max-width: 560px;
+      display: block;
+      border: 1px solid var(--sage-400);
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
     footer {
       font-family: "IBM Plex Mono", monospace;
       font-size: 0.75rem;
@@ -329,6 +423,94 @@
       font-size: 0.88rem;
     }
 
+    .toc {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 230px;
+      overflow-y: auto;
+      padding: 2rem 1.5rem;
+      background: var(--sage-200);
+      border-right: 1px solid var(--sage-400);
+    }
+
+    .toc .toc-title {
+      font-family: "IBM Plex Mono", monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.7rem;
+      color: color-mix(in srgb, var(--ink) 55%, transparent);
+      margin-bottom: 0.9rem;
+    }
+
+    .toc ul {
+      list-style: none;
+      margin: 0 0 1.1rem;
+      padding: 0;
+    }
+
+    .toc .toc-group {
+      font-family: "IBM Plex Mono", monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: color-mix(in srgb, var(--ink) 45%, transparent);
+      margin: 1.1rem 0 0.5rem;
+    }
+
+    .toc ul:first-of-type,
+    .toc .toc-group:first-child {
+      margin-top: 0;
+    }
+
+    .toc li {
+      margin-bottom: 0.6rem;
+    }
+
+    .toc a {
+      display: block;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.86rem;
+      line-height: 1.35;
+      padding-left: 0.6rem;
+      border-left: 2px solid transparent;
+    }
+
+    .toc a:hover {
+      color: var(--pine);
+      text-decoration: underline;
+    }
+
+    .toc a.active {
+      color: var(--pine);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      border-left-color: var(--pine);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    section {
+      scroll-margin-top: 1.5rem;
+    }
+
+    @media (min-width: 1160px) {
+      .toc {
+        display: block;
+      }
+
+      body {
+        margin-left: 230px;
+      }
+    }
+
     @media (max-width: 640px) {
       .hero h1 {
         font-size: 2rem;
@@ -342,6 +524,35 @@
 </head>
 
 <body>
+
+  <nav class="toc" aria-label="Table of contents">
+    <p class="toc-title">On this page</p>
+
+    <ul>
+      <li><a href="#why-so-many-calls">Why the call center gets so many calls</a></li>
+    </ul>
+
+    <p class="toc-group">Core features</p>
+    <ul>
+      <li><a href="#how-it-looks">What it looks like</a></li>
+      <li><a href="#statuses">Every status, explained</a></li>
+      <li><a href="#cancellations">Cancellations &amp; reasons</a></li>
+      <li><a href="#important-updates">Important updates first</a></li>
+      <li><a href="#insurance-scan">Insurance card scan</a></li>
+    </ul>
+
+    <p class="toc-group">Enhancements</p>
+    <ul>
+      <li><a href="#more-features">A few other things it does</a></li>
+      <li><a href="#testing">Catching frontend/backend drift</a></li>
+    </ul>
+
+    <p class="toc-group">More</p>
+    <ul>
+      <li><a href="#faq">Questions people ask</a></li>
+      <li><a href="#try-it">Try it yourself</a></li>
+    </ul>
+  </nav>
 
   <div class="hero">
     <div class="wrap">
@@ -358,7 +569,7 @@
 
   <div class="wrap">
 
-    <section>
+    <section id="why-so-many-calls">
       <h2>Why the call center gets so many calls</h2>
       <p class="lede">
         Four questions account for most status-related calls. RxFlow answers
@@ -387,7 +598,8 @@
       </div>
     </section>
 
-    <section>
+    <section id="how-it-looks">
+      <span class="section-eyebrow core">Core feature</span>
       <h2>What it looks like</h2>
       <p class="lede">
         Every prescription shows up as a card. Here's a real example, exactly
@@ -423,7 +635,8 @@
       </p>
     </section>
 
-    <section>
+    <section id="statuses">
+      <span class="section-eyebrow core">Core feature</span>
       <h2>Every status, explained in one place</h2>
       <p class="lede">
         These happen roughly in this order. Notice where "Insurance review
@@ -469,9 +682,30 @@
           </tr>
         </tbody>
       </table>
+
+      <div class="code-ref">
+        <pre><code>const PATIENT_STATUS_GLOSSARY = {
+  requested: { bubbleLabel: 'Order received', description: "We've got your order and are getting it started." },
+  prior_auth_required: {
+    bubbleLabel: 'Insurance review needed',
+    description:
+      "While billing your insurance, we found out your plan needs your doctor to confirm this " +
+      "medication is medically necessary before they'll cover it. This happens before a pharmacist " +
+      "reviews your order, and it's routine — not a problem with your prescription.",
+  },
+  on_hold: {
+    bubbleLabel: 'On hold',
+    description: 'While billing your insurance, your pharmacy paused this order to double-check something ' +
+      'before a pharmacist reviews it.',
+  },
+  shipped: { bubbleLabel: 'Shipped', description: "It's on its way. Use the tracking number below to follow it." },
+};</code></pre>
+        <p class="file-ref">backend/server.js — PATIENT_STATUS_GLOSSARY</p>
+      </div>
     </section>
 
-    <section>
+    <section id="cancellations">
+      <span class="section-eyebrow core">Core feature</span>
       <h2>Cancellations always come with a reason</h2>
       <p class="lede">
         A pharmacist can't just cancel an order and move on — the app requires
@@ -484,9 +718,34 @@
         <li>"Temporarily out of stock"</li>
         <li>"Cancelled at your request"</li>
       </ul>
+
+      <div class="code-ref">
+        <pre><code>const CANCELLATION_REASON_GLOSSARY = {
+  refill_too_early: {
+    label: "It's too early for a refill",
+    description:
+      "Based on your last fill date, it's not time for a refill yet. You'll be able to " +
+      'request it again once you\'re within the refill window.',
+  },
+  insurance_issue: {
+    label: 'An insurance issue came up',
+    description:
+      "Your insurance didn't approve coverage for this order. Contact your insurance provider " +
+      'or your pharmacy to sort out what happened.',
+  },
+  out_of_stock: {
+    label: 'Temporarily out of stock',
+    description:
+      "We don't have this medication in stock right now. We can transfer your prescription " +
+      'to another location or notify you when it\'s back.',
+  },
+};</code></pre>
+        <p class="file-ref">backend/server.js — CANCELLATION_REASON_GLOSSARY</p>
+      </div>
     </section>
 
-    <section>
+    <section id="important-updates">
+      <span class="section-eyebrow core">Core feature</span>
       <h2>Important updates come first</h2>
       <p class="lede">
         Anything that needs attention — a cancellation, an insurance hold — shows
@@ -507,7 +766,123 @@
       </div>
     </section>
 
-    <section>
+    <section id="insurance-scan">
+      <span class="section-eyebrow core">Core feature</span>
+      <h2>Add insurance by scanning the card</h2>
+      <p class="lede">
+        From the Profile page, take a photo of an insurance card — or type in
+        the BIN by hand — and RxFlow reads it, checks eligibility, and tells
+        you whether it's real pharmacy insurance or a manufacturer coupon.
+      </p>
+      <div class="problem-grid">
+        <div class="problem-card">
+          <span class="tag" style="color: var(--pine);">Scan or type it in</span>
+          <p>Take a photo of the card, upload one, or just type the 6-digit BIN — whichever is easier.</p>
+        </div>
+        <div class="problem-card">
+          <span class="tag" style="color: var(--pine);">Fields read automatically</span>
+          <p>BIN, PCN, group, and member ID are pulled off the photo automatically, shown as editable fields so you can
+            correct anything before saving.</p>
+        </div>
+        <div class="problem-card">
+          <span class="tag" style="color: var(--pine);">Mail order or local warehouse?</span>
+          <p>Every BIN is checked against a directory of pharmacy networks to say whether that plan qualifies for
+            Costco Mail Order or needs a warehouse pickup.</p>
+        </div>
+        <div class="problem-card">
+          <span class="tag" style="color: var(--pine);">Insurance vs. manufacturer coupon</span>
+          <p>Coupons — the kind a drug maker hands out to lower your copay — are recognized and flagged separately.
+            They're never mistaken for primary insurance.</p>
+        </div>
+      </div>
+
+      <p class="lede" style="margin-top: 1.8rem;">
+        That distinction is decided server-side, from the BIN itself — never from anything the
+        client claims — so a scanned coupon comes back correctly labeled even though the app never
+        told the server what kind of card it was looking at:
+      </p>
+      <div class="code-ref">
+        <pre><code>if (match.planType === 'manufacturer_coupon') {
+  return {
+    bin,
+    recognized: true,
+    // Coupons reduce copay but are never sufficient on their own for
+    // Costco Mail Order — that always requires primary insurance.
+    mailOrderEligible: false,
+    network: match.network,
+    planType: 'manufacturer_coupon',
+    message:
+      `Recognized (${match.network}) — this is a manufacturer copay coupon, not primary pharmacy ` +
+      "insurance. It can lower your cost at checkout, but you'll still need to add your primary " +
+      'insurance BIN separately to be eligible for Costco Mail Order.',
+  };
+}</code></pre>
+        <p class="file-ref">backend/blackboxOptum/insuranceDirectory.js — checkBinEligibility()</p>
+      </div>
+
+      <p class="lede" style="margin-top: 1.8rem;">
+        The actual component, screenshotted straight out of the app — take a photo, watch the
+        fields fill in, then verify:
+      </p>
+
+      <div class="shot-row">
+        <div class="shot-card">
+          <img src="screenshots/03-scan-modal-empty.png" alt="Scan insurance card modal, empty state, showing the upload button" loading="lazy">
+          <p class="cap">1. Open the scanner from Profile</p>
+        </div>
+        <div class="shot-card">
+          <img src="screenshots/04-scan-modal-filled.png" alt="Scan insurance card modal with a card photo and auto-filled BIN, PCN, group, and member ID fields" loading="lazy">
+          <p class="cap">2. Snap a photo — fields fill in automatically</p>
+        </div>
+        <div class="shot-card">
+          <img src="screenshots/05-scan-modal-verified.png" alt="Scan insurance card modal showing an eligible-for-mail-order result after verifying" loading="lazy">
+          <p class="cap">3. Verify eligibility &amp; save</p>
+        </div>
+      </div>
+
+      <p class="lede" style="margin-top: 1.8rem;">
+        OCR runs server-side by default via <span class="mono">tesseract.js</span>'s Node
+        runtime, falling back to the browser only if that call fails or in mock mode. One quirk
+        worth showing: a corrupt or unreadable photo can crash the whole Node process unless the
+        worker is told how to report errors instead of throwing:
+      </p>
+      <div class="code-ref">
+        <pre><code>const worker = await createWorker('eng', 1, {
+  langPath: ENG_LANG_DATA.langPath,
+  gzip: ENG_LANG_DATA.gzip,
+  cachePath: os.tmpdir(),
+  // Without this, tesseract.js's Node worker re-throws recognition
+  // errors (e.g. an unreadable/corrupt image) as an *unhandled*
+  // exception on top of rejecting the recognize() promise below — that
+  // second throw happens outside any promise chain and crashes the
+  // whole Node process. Supplying errorHandler suppresses that second
+  // throw; the try/catch around recognize() still sees the rejection.
+  errorHandler: (err) => {
+    console.error('tesseract.js worker error:', err);
+  },
+});</code></pre>
+        <p class="file-ref">backend/tesseract.js — recognizeCardImage()</p>
+      </div>
+
+      <p class="lede" style="margin-top: 1.5rem;">
+        Prefer to just type the BIN in? Same check, right on the Profile page — and once you've
+        added a few, pharmacy insurance and manufacturer coupons are labeled differently in your
+        list, so a coupon never gets marked "Primary":
+      </p>
+      <div class="shot-row">
+        <div class="shot-card" style="width: 320px;">
+          <img src="screenshots/02-eligibility-check.png" alt="Profile page inline BIN eligibility check showing an eligible-for-mail-order result" loading="lazy">
+          <p class="cap">Inline BIN check</p>
+        </div>
+        <div class="shot-card" style="width: 320px;">
+          <img src="screenshots/01-insurance-list.png" alt="Insurance and coupons list showing a primary pharmacy insurance plan and a separate manufacturer coupon entry" loading="lazy">
+          <p class="cap">Insurance &amp; coupons list</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="more-features">
+      <span class="section-eyebrow enhancement">Enhancement</span>
       <h2>A few other things it does</h2>
       <div class="qa">
         <div class="qa-item">
@@ -528,7 +903,64 @@
       </div>
     </section>
 
-    <section>
+    <section id="testing">
+      <span class="section-eyebrow enhancement">Enhancement</span>
+      <h2>Catching frontend/backend drift with shared contracts</h2>
+      <p class="lede">
+        The app has two independent implementations of the same API: the real Express backend,
+        and the static mock used for this GitHub Pages build. Nothing stops them from quietly
+        drifting apart — a field renamed on one side and not the other won't fail until a real
+        user hits whichever path wasn't updated.
+      </p>
+      <div class="problem-grid">
+        <div class="problem-card">
+          <span class="tag" style="color: var(--pine);">Unit tests</span>
+          <p>Vitest covers the BIN eligibility logic, drug search, and OCR field-extraction regexes in isolation.</p>
+        </div>
+        <div class="problem-card">
+          <span class="tag" style="color: var(--pine);">Integration tests</span>
+          <p>Supertest drives the real Express app in-process — login, signup, eligibility, card verification, order
+            creation — no mocking.</p>
+        </div>
+        <div class="problem-card">
+          <span class="tag" style="color: var(--pine);">Mock-mode tests</span>
+          <p>The same scenarios run against mock mode's <span class="mono">apiRequest()</span>, the exact code path
+            this static demo uses.</p>
+        </div>
+        <div class="problem-card">
+          <span class="tag" style="color: var(--pine);">One shared contract</span>
+          <p>Both suites validate their responses against the same response-shape definitions — not copies of each
+            other.</p>
+        </div>
+      </div>
+
+      <p class="lede" style="margin-top: 1.8rem;">
+        Writing these turned up a real bug: the real backend only includes shipping estimates on
+        mail-order refills (<span class="mono">null</span> on pickup), but the mock always
+        returned them. One shared contract, checked from both sides, catches exactly this:
+      </p>
+      <div class="code-ref">
+        <pre><code>function shape(spec) {
+  return (v) => {
+    if (typeof v !== 'object' || v === null) return false;
+    return Object.entries(spec).every(([key, checker]) => checker(v[key]));
+  };
+}
+
+const contracts = {
+  createOrderResponse: shape({
+    order,
+    // Pickup orders have no mail-order shipping window, so this is
+    // nullable — the one field where the real backend and the mock
+    // previously disagreed.
+    shippingExpectations: nullable(shippingExpectations),
+  }),
+};</code></pre>
+        <p class="file-ref">contracts/apiContracts.js</p>
+      </div>
+    </section>
+
+    <section id="faq">
       <h2>Questions people usually ask</h2>
       <div class="qa">
         <div class="qa-item">
@@ -549,7 +981,7 @@
       </div>
     </section>
 
-    <section>
+    <section id="try-it">
       <h2>Want to try it yourself?</h2>
       <p class="lede">
         Two ways to do that — pick whichever fits:
@@ -598,6 +1030,10 @@ npm run dev         # runs at http://localhost:5173</code></pre>
           <p><strong>Password:</strong> <span class="mono">DemoPass123!</span></p>
         </div>
 
+        <h3 style="margin-top:1.6rem;">5. Run the tests (optional)</h3>
+        <pre><code>cd backend && npm test    # unit + integration tests
+cd ../frontend && npm test # unit + mock-mode contract tests</code></pre>
+
         <h3 style="margin-top:1.6rem;">Good to know</h3>
         <p style="margin-bottom:0;">
           The backend keeps everything in memory — there's no database, so
@@ -613,6 +1049,45 @@ npm run dev         # runs at http://localhost:5173</code></pre>
   <footer>
     RxFlow — a demo project. Not connected to a real pharmacy network.
   </footer>
+
+  <script>
+    // Underlines the table-of-contents entry for whichever section is
+    // currently in view, so the sidebar always shows where you are on
+    // the page.
+    (function () {
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+      var linksBySectionId = {};
+      tocLinks.forEach(function (link) {
+        linksBySectionId[link.getAttribute('href').slice(1)] = link;
+      });
+
+      var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+
+      function setActive(id) {
+        tocLinks.forEach(function (link) {
+          link.classList.toggle('active', link === linksBySectionId[id]);
+        });
+      }
+
+      if ('IntersectionObserver' in window) {
+        var current = null;
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                current = entry.target.id;
+              }
+            });
+            if (current) setActive(current);
+          },
+          { rootMargin: '-15% 0px -70% 0px', threshold: 0 }
+        );
+        sections.forEach(function (section) {
+          observer.observe(section);
+        });
+      }
+    })();
+  </script>
 
 </body>
 

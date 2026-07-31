@@ -5,7 +5,13 @@
 // Everything here lives only in the browser tab's memory — a page reload
 // resets it, same as restarting the real backend would.
 
-export const PATIENT_STATUS_GLOSSARY: Record<string, { bubbleLabel: string; description: string }> = {
+import type { EligibilityResult } from './components/EligibilityBanner';
+
+// Only exported where something outside this file actually reads it —
+// api/client.ts's mockRequest() and its test suite. Everything else
+// below (glossaries, the BIN directory, demo account seed data) is
+// mock-mode implementation detail and stays module-private.
+const PATIENT_STATUS_GLOSSARY: Record<string, { bubbleLabel: string; description: string }> = {
     requested: { bubbleLabel: 'Order received', description: "We've got your order and are getting it started." },
     data_entry: {
         bubbleLabel: 'In process',
@@ -43,7 +49,7 @@ export const PATIENT_STATUS_GLOSSARY: Record<string, { bubbleLabel: string; desc
     cancelled: { bubbleLabel: 'Cancelled', description: 'This order was cancelled. See the reason below.' },
 };
 
-export const CANCELLATION_REASON_GLOSSARY: Record<string, { label: string; description: string }> = {
+const CANCELLATION_REASON_GLOSSARY: Record<string, { label: string; description: string }> = {
     refill_too_early: {
         label: "It's too early for a refill",
         description:
@@ -88,7 +94,7 @@ export const SHIPPING_EXPECTATIONS = {
         "It's convenient, but getting medication safely to you does take a little time.",
 };
 
-export const DEMO_USER = {
+const DEMO_USER = {
     id: 'patient-1',
     email: 'patient@rxflow.demo',
     password: 'DemoPass123!',
@@ -98,7 +104,7 @@ export const DEMO_USER = {
 };
 export const DEMO_TOKEN = 'demo-session-token';
 
-export interface MockPrescription {
+interface MockPrescription {
     id: string;
     medicationName: string;
     rxNumber: string;
@@ -257,10 +263,122 @@ export const mockPrescriptions: MockPrescription[] = [
 
 export const mockOrders: MockOrder[] = demoPairs.map((p) => p.order);
 
-export const mockInsurancePlans = [
-    { id: 'ins-1', planType: 'pharmacy_insurance' as const, bin: '610014', pcn: 'RXBIN', grp: 'GRP4021', memberId: 'MEMBER-90441207', isPrimary: true },
-    { id: 'ins-2', planType: 'manufacturer_coupon' as const, bin: '019876', pcn: null, grp: null, memberId: 'COUPON-55219', isPrimary: false },
+export interface MockInsurancePlan {
+    id: string;
+    planType: 'pharmacy_insurance' | 'manufacturer_coupon' | 'other_coupon';
+    bin: string;
+    pcn: string | null;
+    grp: string | null;
+    memberId: string | null;
+    isPrimary: boolean;
+}
+
+const mockInsurancePlans: MockInsurancePlan[] = [
+    { id: 'ins-1', planType: 'pharmacy_insurance', bin: '610014', pcn: 'RXBIN', grp: 'GRP4021', memberId: 'MEMBER-90441207', isPrimary: true },
+    { id: 'ins-2', planType: 'manufacturer_coupon', bin: '019876', pcn: null, grp: null, memberId: 'COUPON-55219', isPrimary: false },
 ];
+
+// ---------------------------------------------------------------------
+// BIN eligibility "server" — mirrors backend/server.js's PBM_BIN_DIRECTORY
+// and checkBinEligibility() exactly, so the static/mock demo (VITE_MOCK_MODE)
+// behaves identically to the real backend for the account-creation
+// insurance step and the insurance-card scan without needing a server.
+//
+// EligibilityResult is the same type EligibilityBanner renders — imported
+// from there rather than redeclared here, so the mock's return shape and
+// the component's expected prop type can't quietly drift apart.
+// ---------------------------------------------------------------------
+const PBM_BIN_DIRECTORY: Record<
+    string,
+    { network: string; planType: 'pharmacy_insurance' | 'manufacturer_coupon'; mailOrderEligible: boolean }
+> = {
+    '610014': { network: 'Costco Health Solutions', planType: 'pharmacy_insurance', mailOrderEligible: true },
+    '004336': { network: 'Express Scripts', planType: 'pharmacy_insurance', mailOrderEligible: true },
+    '017010': { network: 'Optum Rx', planType: 'pharmacy_insurance', mailOrderEligible: true },
+    '003858': { network: 'CVS Caremark', planType: 'pharmacy_insurance', mailOrderEligible: false },
+    '600428': { network: 'Elevance/Anthem Rx', planType: 'pharmacy_insurance', mailOrderEligible: false },
+    '019876': { network: 'Manufacturer Copay Assistance Program', planType: 'manufacturer_coupon', mailOrderEligible: false },
+    '610502': { network: 'BrandSaver Coupon Network', planType: 'manufacturer_coupon', mailOrderEligible: false },
+};
+
+export function checkBinEligibility(binRaw: string): EligibilityResult {
+    const bin = (binRaw || '').trim();
+    if (!/^\d{6}$/.test(bin)) {
+        return {
+            bin,
+            recognized: false,
+            mailOrderEligible: false,
+            network: null,
+            planType: null,
+            message: 'That doesn’t look like a valid 6-digit BIN. Double check the card and try again.',
+        };
+    }
+
+    const match = PBM_BIN_DIRECTORY[bin];
+    if (!match) {
+        return {
+            bin,
+            recognized: false,
+            mailOrderEligible: false,
+            network: null,
+            planType: null,
+            message:
+                "We couldn't verify this BIN automatically. You can still fill prescriptions at a local " +
+                'Costco warehouse pharmacy; mail order eligibility will need manual review.',
+        };
+    }
+
+    if (match.planType === 'manufacturer_coupon') {
+        return {
+            bin,
+            recognized: true,
+            mailOrderEligible: false,
+            network: match.network,
+            planType: 'manufacturer_coupon',
+            message:
+                `Recognized (${match.network}) — this is a manufacturer copay coupon, not primary pharmacy ` +
+                "insurance. It can lower your cost at checkout, but you'll still need to add your primary " +
+                'insurance BIN separately to be eligible for Costco Mail Order.',
+        };
+    }
+
+    return {
+        bin,
+        recognized: true,
+        mailOrderEligible: match.mailOrderEligible,
+        network: match.network,
+        planType: 'pharmacy_insurance',
+        message: match.mailOrderEligible
+            ? `Recognized (${match.network}). You're eligible for Costco Mail Order.`
+            : `Recognized (${match.network}). This plan requires picking up prescriptions at a local Costco warehouse pharmacy.`,
+    };
+}
+
+// In-memory accounts for mock mode, mirroring backend/server.js's
+// `accounts` array. Seeded with the same demo patient; anything created
+// via the sign-up flow during a session is appended here and lost on
+// reload, same as a server restart would lose it.
+export interface MockAccount {
+    id: string;
+    username: string;
+    password: string;
+    fullName: string;
+    phone: string;
+    costcoMemberId: string;
+    insurancePlans: MockInsurancePlan[];
+    eligibility: EligibilityResult | null;
+}
+
+export const seedMockAccount: MockAccount = {
+    id: DEMO_USER.id,
+    username: DEMO_USER.email,
+    password: DEMO_USER.password,
+    fullName: DEMO_USER.fullName,
+    phone: DEMO_USER.phone,
+    costcoMemberId: DEMO_USER.costcoMemberId,
+    insurancePlans: mockInsurancePlans,
+    eligibility: null,
+};
 
 export const mockNotifications = [
     {

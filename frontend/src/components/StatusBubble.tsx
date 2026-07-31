@@ -23,11 +23,11 @@ const NEGATIVE_STATUSES = new Set(['cancelled', 'expired']);
  * plain-language `info.bubbleLabel` / `info.description`.
  *
  * Color logic (shared across every use of this component):
- *   - "cancelled" / "expired" → red/clay (matches the reference design's
- *     pink "Expired" pill)
+ *   - "cancelled" / "expired" → red/clay, for a status that needs
+ *     attention and won't resolve on its own
  *   - "prior_auth_required" / "on_hold" → amber (a pause, not a failure)
- *   - everything else, including "active" → solid pine (the same
- *     treatment "Active" gets as any other in-progress/positive status)
+ *   - everything else, including "active" → solid pine, the same
+ *     treatment any other in-progress or positive status gets
  *
  * Interaction: hover is pure CSS (`group-hover`), so it doesn't depend on
  * any JavaScript event firing correctly. Click toggles an independent

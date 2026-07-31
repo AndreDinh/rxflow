@@ -1,12 +1,14 @@
 import {
-  DEMO_USER,
   DEMO_TOKEN,
   SHIPPING_EXPECTATIONS,
   mockPrescriptions,
   mockOrders,
-  mockInsurancePlans,
   mockNotifications,
+  seedMockAccount,
+  checkBinEligibility,
   type MockOrder,
+  type MockAccount,
+  type MockInsurancePlan,
 } from '../mockData';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
@@ -35,6 +37,23 @@ function delay<T>(value: T, ms = 350): Promise<T> {
 let sessionOrders: MockOrder[] = [...mockOrders];
 let sessionPrescriptions = [...mockPrescriptions];
 
+// Mirrors backend/server.js's `accounts` array + token->account map, so
+// sign-up, login, profile, and insurance all behave the same whether the
+// app is talking to the real server or running the static mock build.
+const sessionAccounts: MockAccount[] = [seedMockAccount];
+const sessionTokens = new Map<string, string>([[DEMO_TOKEN, seedMockAccount.id]]);
+
+function accountForToken(token: string | null | undefined): MockAccount {
+  const accountId = token ? sessionTokens.get(token) : undefined;
+  const account = accountId ? sessionAccounts.find((a) => a.id === accountId) : undefined;
+  if (!account) throw new ApiError('Please sign in again.', 401);
+  return account;
+}
+
+function publicUser(account: MockAccount) {
+  return { id: account.id, email: account.username, fullName: account.fullName };
+}
+
 /**
  * Handles every request when running the static, no-backend build
  * (VITE_MOCK_MODE=true) used for the GitHub Pages demo. New orders placed
@@ -46,14 +65,80 @@ async function mockRequest<T>(path: string, options: RequestOptions): Promise<T>
   const method = options.method || 'GET';
 
   if (path === '/login' && method === 'POST') {
-    const body = options.body as { email: string; password: string };
-    if (body.email === DEMO_USER.email && body.password === DEMO_USER.password) {
-      return delay({
-        token: DEMO_TOKEN,
-        user: { id: DEMO_USER.id, email: DEMO_USER.email, fullName: DEMO_USER.fullName },
-      }) as Promise<T>;
+    const body = options.body as { email?: string; username?: string; password: string };
+    const loginId = (body.username || body.email || '').trim().toLowerCase();
+    const account = sessionAccounts.find(
+      (a) => a.username.toLowerCase() === loginId && a.password === body.password
+    );
+    if (account) {
+      const token = account.id === seedMockAccount.id ? DEMO_TOKEN : `session-${Date.now()}`;
+      sessionTokens.set(token, account.id);
+      return delay({ token, user: publicUser(account) }) as Promise<T>;
     }
     throw new ApiError('Invalid email or password.', 401);
+  }
+
+  if (path === '/signup' && method === 'POST') {
+    const body = options.body as { username: string; password: string };
+    const username = (body.username || '').trim();
+    if (username.length < 3) {
+      throw new ApiError('Choose a username with at least 3 characters.', 400);
+    }
+    if (!body.password || body.password.length < 8) {
+      throw new ApiError('Choose a password with at least 8 characters.', 400);
+    }
+    if (sessionAccounts.some((a) => a.username.toLowerCase() === username.toLowerCase())) {
+      throw new ApiError('An account with that username already exists.', 409);
+    }
+    const account: MockAccount = {
+      id: `patient-${sessionAccounts.length + 1}`,
+      username,
+      password: body.password,
+      fullName: username,
+      phone: '',
+      costcoMemberId: `COSTCO-${Math.floor(10000000 + Math.random() * 89999999)}`,
+      insurancePlans: [],
+      eligibility: null,
+    };
+    sessionAccounts.push(account);
+    const token = `session-${Date.now()}`;
+    sessionTokens.set(token, account.id);
+    return delay({ token, user: publicUser(account) }, 500) as Promise<T>;
+  }
+
+  if (path === '/eligibility/check' && method === 'POST') {
+    const account = accountForToken(options.token);
+    const body = options.body as { bin: string };
+    const eligibility = checkBinEligibility(body.bin);
+    account.eligibility = eligibility;
+    return delay({ eligibility }, 600) as Promise<T>;
+  }
+
+  if (path === '/insurance/verify-card' && method === 'POST') {
+    const account = accountForToken(options.token);
+    const body = options.body as {
+      bin: string;
+      pcn?: string | null;
+      grp?: string | null;
+      memberId?: string | null;
+    };
+    const eligibility = checkBinEligibility(body.bin);
+    // Trust the BIN directory's planType, same as the real backend —
+    // coupons are never primary insurance.
+    const planType = eligibility.planType === 'manufacturer_coupon' ? 'manufacturer_coupon' : 'pharmacy_insurance';
+    const hasPrimaryInsurance = account.insurancePlans.some((p) => p.planType === 'pharmacy_insurance' && p.isPrimary);
+    const plan: MockInsurancePlan = {
+      id: `ins-${account.id}-${account.insurancePlans.length + 1}`,
+      planType,
+      bin: eligibility.bin,
+      pcn: body.pcn || null,
+      grp: body.grp || null,
+      memberId: body.memberId || null,
+      isPrimary: planType === 'pharmacy_insurance' && !hasPrimaryInsurance,
+    };
+    account.insurancePlans = [...account.insurancePlans, plan];
+    account.eligibility = eligibility;
+    return delay({ insurancePlan: plan, eligibility }, 400) as Promise<T>;
   }
 
   if (path === '/prescriptions' && method === 'GET') {
@@ -90,11 +175,18 @@ async function mockRequest<T>(path: string, options: RequestOptions): Promise<T>
     sessionPrescriptions = sessionPrescriptions.map((p) =>
       p.id === rx.id ? { ...p, refillsRemaining: p.refillsRemaining - 1 } : p
     );
-    return delay({ order: newOrder, shippingExpectations: SHIPPING_EXPECTATIONS }) as Promise<T>;
+    // Matches the real backend: only mail-order requests have a shipping
+    // window, so pickup orders get shippingExpectations: null rather than
+    // the mail-order figures.
+    return delay({
+      order: newOrder,
+      shippingExpectations: body.fulfillmentMethod === 'mail_order' ? SHIPPING_EXPECTATIONS : null,
+    }) as Promise<T>;
   }
 
   if (path === '/insurance' && method === 'GET') {
-    return delay({ insurancePlans: mockInsurancePlans }) as Promise<T>;
+    const account = accountForToken(options.token);
+    return delay({ insurancePlans: account.insurancePlans }) as Promise<T>;
   }
 
   if (path === '/notifications' && method === 'GET') {
@@ -102,12 +194,14 @@ async function mockRequest<T>(path: string, options: RequestOptions): Promise<T>
   }
 
   if (path === '/profile' && method === 'GET') {
+    const account = accountForToken(options.token);
     return delay({
       profile: {
-        fullName: DEMO_USER.fullName,
-        email: DEMO_USER.email,
-        phone: DEMO_USER.phone,
-        costcoMemberId: DEMO_USER.costcoMemberId,
+        fullName: account.fullName,
+        email: account.username,
+        phone: account.phone,
+        costcoMemberId: account.costcoMemberId,
+        eligibility: account.eligibility,
       },
     }) as Promise<T>;
   }

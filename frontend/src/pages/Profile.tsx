@@ -1,13 +1,17 @@
-import { useEffect, useState } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useCallback, useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
+import { useAuth } from '../hooks/useAuth';
 import { apiRequest, ApiError } from '../api/client';
 import { CopayCard } from '../components/CopayCard';
+import { EligibilityBanner, type EligibilityResult } from '../components/EligibilityBanner';
+import { InsuranceCardScanModal } from '../components/InsuranceCardScanModal';
 
 interface ProfileInfo {
   fullName: string;
   email: string;
   phone: string;
   costcoMemberId: string;
+  eligibility?: EligibilityResult | null;
 }
 
 interface InsurancePlan {
@@ -32,8 +36,14 @@ export default function Profile() {
   const [plans, setPlans] = useState<InsurancePlan[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    Promise.all([
+  const [bin, setBin] = useState('');
+  const [checkingBin, setCheckingBin] = useState(false);
+  const [binError, setBinError] = useState<string | null>(null);
+
+  const [scanModalOpen, setScanModalOpen] = useState(false);
+
+  const load = useCallback(() => {
+    return Promise.all([
       apiRequest<{ profile: ProfileInfo }>('/profile', { token }),
       apiRequest<{ insurancePlans: InsurancePlan[] }>('/insurance', { token }),
     ])
@@ -43,6 +53,28 @@ export default function Profile() {
       })
       .catch((err) => setError(err instanceof ApiError ? err.message : 'Could not load your profile.'));
   }, [token]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function handleCheckBin(e: FormEvent) {
+    e.preventDefault();
+    setBinError(null);
+    setCheckingBin(true);
+    try {
+      const data = await apiRequest<{ eligibility: EligibilityResult }>('/eligibility/check', {
+        method: 'POST',
+        token,
+        body: { bin },
+      });
+      setProfile((p) => (p ? { ...p, eligibility: data.eligibility } : p));
+    } catch (err) {
+      setBinError(err instanceof ApiError ? err.message : 'Could not check eligibility right now.');
+    } finally {
+      setCheckingBin(false);
+    }
+  }
 
   const primaryPlan = plans.find((p) => p.isPrimary) || plans[0];
 
@@ -91,7 +123,56 @@ export default function Profile() {
       )}
 
       <section>
-        <h2 className="font-display text-xl font-medium mb-4">Insurance &amp; coupons</h2>
+        <h2 className="font-display text-xl font-medium mb-4">Mail order eligibility</h2>
+        <p className="text-sm text-ink/60 mb-3">
+          Enter your plan's 6-digit BIN to check whether you're eligible for Costco Mail Order, or
+          need to use a local warehouse pharmacy instead.
+        </p>
+        <form onSubmit={handleCheckBin} className="flex items-end gap-3 mb-4">
+          <div className="flex-1">
+            <label className="block text-xs font-mono uppercase tracking-wide mb-1" htmlFor="profile-bin">
+              BIN
+            </label>
+            <input
+              id="profile-bin"
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              value={bin}
+              onChange={(e) => setBin(e.target.value.replace(/\D/g, ''))}
+              placeholder="610014"
+              className="w-full border border-sage-400 rounded-sm px-3 py-2 bg-white font-mono focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={checkingBin || bin.length !== 6}
+            className="bg-pine text-paper rounded-sm px-4 py-2 text-sm font-medium hover:bg-pine-700 transition-colors disabled:opacity-60"
+          >
+            {checkingBin ? 'Checking…' : 'Check eligibility'}
+          </button>
+        </form>
+
+        {binError && (
+          <p role="alert" className="text-sm text-clay mb-4">
+            {binError}
+          </p>
+        )}
+
+        {profile?.eligibility && <EligibilityBanner result={profile.eligibility} />}
+      </section>
+
+      <section>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-display text-xl font-medium">Insurance &amp; coupons</h2>
+          <button
+            type="button"
+            onClick={() => setScanModalOpen(true)}
+            className="text-sm text-pine font-medium hover:underline"
+          >
+            Scan insurance card
+          </button>
+        </div>
         {plans.length === 0 && !error ? (
           <p className="text-sm text-ink/60 border border-dashed border-sage-400 rounded-sm p-6">
             No insurance or coupons on file yet.
@@ -121,6 +202,16 @@ export default function Profile() {
           </ul>
         )}
       </section>
+
+      {scanModalOpen && (
+        <InsuranceCardScanModal
+          onClose={() => setScanModalOpen(false)}
+          onSaved={() => {
+            setScanModalOpen(false);
+            load();
+          }}
+        />
+      )}
     </div>
   );
 }

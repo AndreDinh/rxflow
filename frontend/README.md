@@ -1,4 +1,7 @@
-# React + TypeScript + Vite
+# RxFlow frontend
+
+> For what this app does, setup, demo credentials, and the account/insurance features, see the
+> [project README](../README.md). This file covers the Vite/React scaffold itself.
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 

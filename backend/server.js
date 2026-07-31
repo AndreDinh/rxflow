@@ -7,58 +7,189 @@
  * demo/portfolio build — the goal here is a good frontend backed by a
  * simple, honest backend, not a production data layer.
  *
- * If this ever needs to become a real multi-role app again (pharmacist
- * and prescriber dashboards, a real Postgres schema, RBAC, audit logging),
- * that version already exists — this file is a deliberate simplification
- * of it, not a replacement for it.
+ * A multi-role version (pharmacist and prescriber dashboards, a real
+ * Postgres schema, RBAC, audit logging) would need a proper database and
+ * auth layer; this file intentionally stays a single-patient demo.
  */
 
 const express = require('express');
 const cors = require('cors');
+const { checkBinEligibility } = require('./blackboxOptum/insuranceDirectory');
+const { searchDrugs, DRUG_DATABASE } = require('./blackboxOptum/drugDatabase');
+const { recognizeCardImage } = require('./tesseract');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
 app.use(cors());
-app.use(express.json());
+// Insurance-card photos come in as base64 JSON, which inflates a
+// multi-megabyte photo well past Express's 100kb default body limit.
+app.use(express.json({ limit: '15mb' }));
 
 // ---------------------------------------------------------------------
-// Demo auth: one fixed patient account, no real security. This is a
+// Demo auth: in-memory accounts, no real security. This is a
 // portfolio/demo build, not a production login — don't reuse this pattern
 // anywhere real credentials matter.
+//
+// Accounts live in a plain array and tokens are a plain Map, same
+// deliberate "no database" tradeoff as the rest of this file: everything
+// resets when the server restarts. The seeded demo account below is just
+// the first entry in that array; accounts created through POST
+// /api/signup are ordinary entries alongside it.
 // ---------------------------------------------------------------------
-const DEMO_USER = {
-  id: 'patient-1',
-  email: 'patient@rxflow.demo',
-  password: 'DemoPass123!',
-  fullName: 'Jordan Blake',
-  phone: '+15555550142',
-  costcoMemberId: 'COSTCO-88214019',
-};
 const DEMO_TOKEN = 'demo-session-token';
+
+const accounts = [
+  {
+    id: 'patient-1',
+    username: 'patient@rxflow.demo',
+    password: 'DemoPass123!',
+    fullName: 'Jordan Blake',
+    phone: '+15555550142',
+    costcoMemberId: 'COSTCO-88214019',
+    insurancePlans: [
+      { id: 'ins-1', planType: 'pharmacy_insurance', bin: '610014', pcn: 'RXBIN', grp: 'GRP4021', memberId: 'MEMBER-90441207', isPrimary: true },
+      { id: 'ins-2', planType: 'manufacturer_coupon', bin: '019876', pcn: null, grp: null, memberId: 'COUPON-55219', isPrimary: false },
+    ],
+    eligibility: null,
+  },
+];
+
+// token -> accountId
+const sessions = new Map([[DEMO_TOKEN, 'patient-1']]);
+
+function issueToken(accountId) {
+  const token =
+    accountId === 'patient-1' ? DEMO_TOKEN : `session-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  sessions.set(token, accountId);
+  return token;
+}
+
+function findAccount(id) {
+  return accounts.find((a) => a.id === id);
+}
+
+function publicUser(account) {
+  return { id: account.id, email: account.username, fullName: account.fullName };
+}
 
 function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
-  if (token !== DEMO_TOKEN) {
+  const accountId = token ? sessions.get(token) : null;
+  const account = accountId ? findAccount(accountId) : null;
+  if (!account) {
     return res.status(401).json({ error: 'Please sign in again.' });
   }
+  req.account = account;
   next();
 }
 
 app.post('/api/login', (req, res) => {
-  const { email, password } = req.body || {};
-  if (email === DEMO_USER.email && password === DEMO_USER.password) {
-    return res.json({
-      token: DEMO_TOKEN,
-      user: {
-        id: DEMO_USER.id,
-        email: DEMO_USER.email,
-        fullName: DEMO_USER.fullName,
-      },
-    });
+  const { email, username, password } = req.body || {};
+  const loginId = (username || email || '').trim().toLowerCase();
+  const account = accounts.find((a) => a.username.toLowerCase() === loginId && a.password === password);
+  if (!account) {
+    return res.status(401).json({ error: 'Invalid email or password.' });
   }
-  return res.status(401).json({ error: 'Invalid email or password.' });
+  return res.json({ token: issueToken(account.id), user: publicUser(account) });
+});
+
+app.post('/api/signup', (req, res) => {
+  const { username, password } = req.body || {};
+  const trimmedUsername = (username || '').trim();
+  if (!trimmedUsername || trimmedUsername.length < 3) {
+    return res.status(400).json({ error: 'Choose a username with at least 3 characters.' });
+  }
+  if (!password || password.length < 8) {
+    return res.status(400).json({ error: 'Choose a password with at least 8 characters.' });
+  }
+  if (accounts.some((a) => a.username.toLowerCase() === trimmedUsername.toLowerCase())) {
+    return res.status(409).json({ error: 'An account with that username already exists.' });
+  }
+
+  const account = {
+    id: `patient-${accounts.length + 1}`,
+    username: trimmedUsername,
+    password,
+    fullName: trimmedUsername,
+    phone: '',
+    costcoMemberId: `COSTCO-${Math.floor(10000000 + Math.random() * 89999999)}`,
+    insurancePlans: [],
+    eligibility: null,
+  };
+  accounts.push(account);
+
+  return res.status(201).json({ token: issueToken(account.id), user: publicUser(account) });
+});
+
+// ---------------------------------------------------------------------
+// BIN eligibility check — the "server" the Profile page's insurance
+// section and the card-scan flow both call. The fake PBM/BIN database
+// (hundreds of entries) lives in ./blackboxOptum/insuranceDirectory.js: a
+// plan's BIN decides whether it's eligible for Costco Mail Order or is
+// local-warehouse-only, and anything unrecognized falls back to
+// "needs a local warehouse visit, manual review."
+// ---------------------------------------------------------------------
+app.post('/api/eligibility/check', requireAuth, (req, res) => {
+  const { bin } = req.body || {};
+  const result = checkBinEligibility(bin);
+  req.account.eligibility = result;
+  res.json({ eligibility: result });
+});
+
+app.post('/api/insurance/verify-card', requireAuth, (req, res) => {
+  const { bin, pcn, grp, memberId } = req.body || {};
+  const eligibility = checkBinEligibility(bin);
+
+  // Trust the BIN directory's planType, not whatever the client sent —
+  // that's the whole point of checking the BIN against the "server"
+  // instead of just taking the user's word for what kind of card it is.
+  const planType = eligibility.planType === 'manufacturer_coupon' ? 'manufacturer_coupon' : 'pharmacy_insurance';
+  // Coupons are never primary — a patient's primary plan is always their
+  // actual pharmacy insurance, if they have one on file.
+  const hasPrimaryInsurance = req.account.insurancePlans.some(
+    (p) => p.planType === 'pharmacy_insurance' && p.isPrimary
+  );
+
+  const plan = {
+    id: `ins-${req.account.id}-${req.account.insurancePlans.length + 1}`,
+    planType,
+    bin: eligibility.bin,
+    pcn: pcn || null,
+    grp: grp || null,
+    memberId: memberId || null,
+    isPrimary: planType === 'pharmacy_insurance' && !hasPrimaryInsurance,
+  };
+  req.account.insurancePlans.push(plan);
+  req.account.eligibility = eligibility;
+
+  res.status(201).json({ insurancePlan: plan, eligibility });
+});
+
+// ---------------------------------------------------------------------
+// Insurance-card OCR — reads a photographed/uploaded card and pulls out
+// BIN/PCN/GRP/Member ID server-side via ./tesseract.js. The frontend
+// sends the photo as a base64 data URL (or plain base64) rather than a
+// multipart upload, to keep this a plain JSON endpoint like the rest of
+// the API. Returns extracted fields only — the caller still hits
+// /api/insurance/verify-card separately to check eligibility and save.
+// ---------------------------------------------------------------------
+app.post('/api/insurance/scan-card', requireAuth, async (req, res) => {
+  const { imageBase64 } = req.body || {};
+  if (!imageBase64 || typeof imageBase64 !== 'string') {
+    return res.status(400).json({ error: 'No image provided.' });
+  }
+
+  try {
+    const base64Data = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+    const buffer = Buffer.from(base64Data, 'base64');
+    const { extracted, text } = await recognizeCardImage(buffer);
+    res.json({ extracted, textPreview: text.slice(0, 500) });
+  } catch (err) {
+    console.error('Insurance card OCR failed:', err);
+    res.status(500).json({ error: 'Could not read that image. Try a clearer photo, or enter details manually.' });
+  }
 });
 
 // ---------------------------------------------------------------------
@@ -152,8 +283,8 @@ app.get('/api/config/shipping-expectations', (req, res) => {
 });
 
 // ---------------------------------------------------------------------
-// Demo data — one prescription/order per status, so every bubble in the
-// UI has a real example to render (per "patient example with each status").
+// Demo data — one prescription/order per status, so every status bubble
+// in the UI has a real example to render.
 // ---------------------------------------------------------------------
 let nextRxSeq = 1;
 let nextOrderSeq = 1;
@@ -393,11 +524,6 @@ prescriptions.push({
   prescriberName: 'Dr. Amara Osei',
 });
 
-const insurancePlans = [
-  { id: 'ins-1', planType: 'pharmacy_insurance', bin: '610014', pcn: 'RXBIN', grp: 'GRP4021', memberId: 'MEMBER-90441207', isPrimary: true },
-  { id: 'ins-2', planType: 'manufacturer_coupon', bin: '019876', pcn: null, grp: null, memberId: 'COUPON-55219', isPrimary: false },
-];
-
 const notifications = [];
 function pushNotification(type, orderId, body) {
   notifications.unshift({
@@ -434,7 +560,9 @@ if (cancelledOrder) {
 }
 
 // ---------------------------------------------------------------------
-// Routes — all scoped to the single demo patient, no :patientId params.
+// Routes. Prescriptions/orders/notifications stay a single shared demo
+// data set (no :patientId params) so every account sees the same example
+// statuses; profile and insurance are per-account via req.account.
 // ---------------------------------------------------------------------
 app.get('/api/prescriptions', requireAuth, (req, res) => {
   res.json({ prescriptions });
@@ -490,24 +618,42 @@ app.post('/api/orders', requireAuth, (req, res) => {
 app.get('/api/profile', requireAuth, (req, res) => {
   res.json({
     profile: {
-      fullName: DEMO_USER.fullName,
-      email: DEMO_USER.email,
-      phone: DEMO_USER.phone,
-      costcoMemberId: DEMO_USER.costcoMemberId,
+      fullName: req.account.fullName,
+      email: req.account.username,
+      phone: req.account.phone,
+      costcoMemberId: req.account.costcoMemberId,
+      eligibility: req.account.eligibility,
     },
   });
 });
 
 app.get('/api/insurance', requireAuth, (req, res) => {
-  res.json({ insurancePlans });
+  res.json({ insurancePlans: req.account.insurancePlans });
 });
 
 app.get('/api/notifications', requireAuth, (req, res) => {
   res.json({ notifications });
 });
 
+// ---------------------------------------------------------------------
+// Drug formulary search — the few-hundred-row catalog lives in
+// ./blackboxOptum/drugDatabase.js; this just calls searchDrugs() with
+// whatever the client typed.
+// ---------------------------------------------------------------------
+app.get('/api/drugs', requireAuth, (req, res) => {
+  const { q } = req.query;
+  res.json({ drugs: searchDrugs(typeof q === 'string' ? q : '', 50), total: DRUG_DATABASE.length });
+});
+
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
-app.listen(PORT, () => {
-  console.log(`RxFlow (simplified) API listening on port ${PORT}`);
-});
+// Only bind a real port when this file is run directly (`npm start`) —
+// not when it's require()'d by a test file, which drives the app
+// in-process via supertest instead.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`RxFlow (simplified) API listening on port ${PORT}`);
+  });
+}
+
+module.exports = app;

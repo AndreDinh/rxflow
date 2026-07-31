@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { apiRequest, ApiError } from '../api/client';
 import { MedicationCard } from '../components/MedicationCard';
 import { ShippingExpectationsBanner } from '../components/ShippingExpectationsBanner';

@@ -92,9 +92,8 @@ export function MedicationCard({
     rx.refillsRemaining > 0 &&
     (!order || REORDERABLE_ORDER_STATUSES.has(order.status));
 
-  // An order exists and is still worth looking at (not a dead end) — this
-  // is when the reference design shows "View Order Details" instead of a
-  // refill action.
+  // An order exists and is still worth looking at (not a dead end), so
+  // show "View Order Details" instead of a refill action.
   const hasViewableOrder = !!order && !canOrder;
 
   const nextEligible = isExpired

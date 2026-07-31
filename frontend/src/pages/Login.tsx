@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 import { ApiError } from '../api/client';
 
 export default function Login() {
@@ -76,6 +76,13 @@ export default function Login() {
           {loading ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
+
+      <p className="text-sm text-ink/60 mt-6">
+        New to RxFlow?{' '}
+        <Link to="/signup" className="text-pine font-medium hover:underline">
+          Create an account
+        </Link>
+      </p>
 
       <div className="mt-10 border border-sage-400 rounded-sm p-4 bg-white/60">
         <p className="text-xs font-mono uppercase tracking-wide text-ink/50 mb-2">Demo account</p>
